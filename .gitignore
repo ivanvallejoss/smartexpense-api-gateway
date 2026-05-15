@@ -1,0 +1,15 @@
+# compile binary
+bin/
+*.exe
+
+# environment variables
+.env
+
+# Dependencies
+vendor/
+
+# IDEs
+.vscode/
+
+# OS
+.DS_Store
