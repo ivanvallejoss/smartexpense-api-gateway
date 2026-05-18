@@ -180,4 +180,16 @@ so that coupling is natural and safe.
 - At-most-once delivery semantics: if the Bridge crashes after BLPOP but
   before enqueue_job, the message is lost (mitigated by ARQ's own retry logic
   once the job is successfully enqueued)
+
+**Redis partitioning:**
+
+The Gateway uses two Redis clients against the same instance,
+respecting the database partitioning scheme defined in SmartExpense:
+
+- `db 0` for the job queue (`smartexpense:incoming`)
+- `db 2` for idempotency keys
+
+This decision is documented in
+`backend/services/infrastructure/redis_client.py` — the Gateway
+treats that file as the source of truth for Redis database assignments.
   

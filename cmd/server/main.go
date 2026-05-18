@@ -27,14 +27,29 @@ func main() {
 
 	// =========================================================================
 	// 2. Redis client — fail fast before accepting traffic
+	//
+	// db:0 - Jobs queue & db:2 - Idempotency keys
+	// This respects Redis partitioning scheme
+	// Defined in SmartExpense:/backend/services/infrastructure/redis_client.py
 	// =========================================================================
-	rdb := redis.NewClient(&redis.Options{Addr: redisAddr})
+	rdbQueue := redis.NewClient(&redis.Options{
+		Addr: redisAddr,
+		DB:   0,
+	})
+	rdbCache := redis.NewClient(&redis.Options{
+		Addr: redisAddr,
+		DB:   2,
+	})
 
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
-	if err := rdb.Ping(ctx).Err(); err != nil {
-		slog.Error("startup failed: cannot reach Redis", "error", err)
+	if err := rdbQueue.Ping(ctx).Err(); err != nil {
+		slog.Error("startup failed: cannot reach Redis db:0", "error", err)
+		os.Exit(1)
+	}
+	if err := rdbCache.Ping(ctx).Err(); err != nil {
+		slog.Error("startup failed: cannot reach Redis db:2", "error", err)
 		os.Exit(1)
 	}
 	slog.Info("Redis connection established", "addr", redisAddr)
@@ -42,8 +57,8 @@ func main() {
 	// =========================================================================
 	// 3. Dependency graph
 	// =========================================================================
-	redisQueue := queue.NewRedisQueue(rdb, queueName)
-	idempotencyChecker := idempotency.NewRedisChecker(rdb)
+	redisQueue := queue.NewRedisQueue(rdbQueue, queueName)
+	idempotencyChecker := idempotency.NewRedisChecker(rdbCache)
 	telegramValidator := gateway.NewValidator(webhookSecret)
 
 	webhookHandler := handler.NewWebhookHandler(
