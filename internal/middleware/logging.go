@@ -6,38 +6,38 @@ import (
 	"time"
 )
 
-// wrapper para capturar el status code
+// wrapper to get the status code
 type responseWriter struct {
 	http.ResponseWriter
 	statusCode int
 }
 
-// Sobreescribimos WriteHeader para capturar el codigo
+// Overwritting WriteHEader to get the code
 func (rw *responseWriter) WriteHeader(code int) {
 	rw.statusCode = code
 	rw.ResponseWriter.WriteHeader(code)
 }
 
-// inicializamos con 200 por defecto
+// initialized with 200 by default
 func newResponseWriter(w http.ResponseWriter) *responseWriter {
 	return &responseWriter{w, http.StatusOK}
 }
 
 func LoggingMiddleware(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		inicio := time.Now()
+		start := time.Now()
 
 		rw := newResponseWriter(w)
 
 		next(rw, r)
 
-		duracion := time.Since(inicio)
+		duration := time.Since(start)
 
-		slog.Info("Peticion procesada",
-			slog.String("metodo", r.Method),
+		slog.Info("Request processed",
+			slog.String("method", r.Method),
 			slog.String("path", r.URL.Path),
 			slog.Int("Status", rw.statusCode),
-			slog.Duration("duracion", duracion),
+			slog.Duration("duration", duration),
 		)
 	}
 }

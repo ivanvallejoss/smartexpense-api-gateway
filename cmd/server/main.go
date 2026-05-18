@@ -28,7 +28,8 @@ func main() {
 	// =========================================================================
 	// 2. Redis client — fail fast before accepting traffic
 	//
-	// db:0 - Jobs queue & db:2 - Idempotency keys
+	// db:0 - Jobs queue
+	// db:2 - Idempotency keys
 	// This respects Redis partitioning scheme
 	// Defined in SmartExpense:/backend/services/infrastructure/redis_client.py
 	// =========================================================================
