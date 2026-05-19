@@ -49,3 +49,7 @@ func (r *RedisChecker) IsDuplicate(ctx context.Context, key string) (bool, error
 
 	return !set, nil
 }
+
+func (r *RedisChecker) Ping(ctx context.Context) error {
+	return r.client.Ping(ctx).Err()
+}
