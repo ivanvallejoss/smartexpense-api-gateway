@@ -2,6 +2,7 @@ package handler
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -123,7 +124,7 @@ func (h *WebhookHandler) HandleTelegram(w http.ResponseWriter, r *http.Request) 
 // isAuthError returns true for errors that indicate a missing or invalid token.
 // These are the only errors that warrant a non-200 response to Telegram.
 func isAuthError(err error) bool {
-	return err == gateway.ErrInvalidToken || err == gateway.ErrMissingToken
+	return errors.Is(err, gateway.ErrInvalidToken) || errors.Is(err, gateway.ErrMissingToken)
 }
 
 func respondOK(w http.ResponseWriter) {

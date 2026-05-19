@@ -39,8 +39,7 @@ func NewValidator(secretToken string) *Validator {
 // It returns a TelegramRequest with the update_id and raw body extracted,
 // or a sentinel error if validation fails.
 //
-// Validation order matters: token check is cheap and rejects unauthenticated
-// requests before reading the body.
+// Validation order matters: token check is cheap and rejects unauthenticated requests before reading the body.
 func (v *Validator) Validate(r *http.Request) (TelegramRequest, error) {
 	// 1. Authenticate before reading the body
 	token := r.Header.Get("X-Telegram-Bot-Api-Secret-Token")
@@ -53,11 +52,12 @@ func (v *Validator) Validate(r *http.Request) (TelegramRequest, error) {
 
 	// 2. Read body with size limit — protects against malformed large requests
 	limited := io.LimitReader(r.Body, maxBodyBytes)
+	defer r.Body.Close()
+
 	body, err := io.ReadAll(limited)
 	if err != nil {
 		return TelegramRequest{}, fmt.Errorf("%w: %s", ErrBodyReadFailed, err)
 	}
-	defer r.Body.Close()
 
 	// 3. Extract update_id — the only field the Gateway needs from the payload
 	var update struct {
