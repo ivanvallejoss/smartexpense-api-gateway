@@ -13,13 +13,6 @@ type Queue interface {
 	Publish(ctx context.Context, payload []byte) error
 }
 
-// Pinger is segregated from Queue intentionally.
-// The health handler only needs to verify connectivity — it should not
-// have access to Publish. Keeping interfaces minimal is a Go idiom.
-type Pinger interface {
-	Ping(ctx context.Context) error
-}
-
 // RedisQueue implements both Queue and Pinger using a Redis list.
 // Go writes to "smartexpense:incoming" — the Python Bridge reads from it.
 // See `docs/decisions/001-arq-serialization-constraints` for why we use a plain list instead of writing to arq:queue directly.
