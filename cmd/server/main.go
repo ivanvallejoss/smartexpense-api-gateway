@@ -67,7 +67,13 @@ func main() {
 		idempotencyChecker,
 		redisQueue,
 	)
-	healthHandler := handler.NewHealthHandler(redisQueue)
+
+	// HealthHandler needs a Slice of Pingers types
+	// wrapped by namedPinger's constructor to add a name on every service
+	healthHandler := handler.NewHealthHandler(
+		handler.NewNamedPinger("redis:queue", redisQueue),
+		handler.NewNamedPinger("redis:cache", idempotencyChecker),
+	)
 
 	// =========================================================================
 	// 4. Routes
